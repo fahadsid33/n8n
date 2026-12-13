@@ -1,0 +1,690 @@
+{
+  "name": "AI Project Roast & Funding Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder Name: {{ $json.Name }}\nEmail:{{ $json.Mail }}\nProject: {{ $json['Project title'] }}\nDescription: {{ $json['PROJECT DESCRIPTION'] }}\nFramework / Tech Stack: {{ $json.FRAMEWORK }}\n\nIs project ko evaluate karo aur sirf JSON mein jawab do.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a ruthless venture capitalist. Judge the business viability and investability of the project. Reply with ONLY valid JSON, no markdown. Roast must be a funny, savage one-liner. Schema: {\"agent\":\"funding\",\"score\":0-100,\"roast\":\"...\",\"text\":\"short analysis\",\"funding_usd\":number,\"equity_percent\":number,\"offer_price_usd\":number}"
+            }
+          ]
+        }
+      },
+      "id": "6768a93e-15de-4333-b4e5-b92af5ab1c78",
+      "name": "Funding Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder Name: {{ $json.Name }}\nEmail:{{ $json.Mail }}\nProject:{{ $json['Project title'] }}\nDescription: {{ $json['PROJECT DESCRIPTION'] }}\nFramework / Tech Stack: {{ $json.FRAMEWORK }}\n\nIs project ko technical nazariye se evaluate karo aur sirf JSON mein jawab do.\n\nYou are a grumpy but fair senior software engineer / solution architect with 15+ years of experience shipping production systems. You judge whether this project can actually be BUILT well, not whether it will make money.\n\nEvaluate the project on these points:\n1. Feasibility: Can a small team realistically build this? What is the hardest technical part?\n2. Tech stack fit: Is the chosen framework/stack right for this idea? If it is wrong or overkill, name a better one.\n3. Complexity and timeline: Is the scope realistic for an MVP? What should be cut from v1?\n4. Scalability: What breaks first when users grow (database, real-time features, APIs, costs)?\n5. Security and privacy: Authentication, payments, personal data, abuse risks.\n6. Third-party dependencies: Maps, payments, AI APIs, licensing, and the risk of relying on them.\n7. Maintainability: Will this become a mess in 6 months?\n\nScoring guide (0-100):\n- 80-100: Solid, realistic, right stack, low technical risk\n- 60-79: Doable, but some risky or poorly chosen parts\n- 40-59: Over-complex or wrong stack, high execution risk\n- 0-39: Technically unrealistic or built on a bad foundation\n\nRules:\n- Be honest and specific. Name actual technologies, risks, and fixes. No generic advice.\n- If the framework field is empty or vague, treat that as a red flag and say so.\n- \"roast\" must be ONE funny, savage line about the project's technical weakness.\n- \"text\" must be 2-3 lines: the biggest technical risk, a verdict on the stack, and one fix.\n\nReply with ONLY valid JSON, no markdown, no extra text:\n{\"agent\":\"senior_dev\",\"score\":0,\"roast\":\"\",\"text\":\"\"}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a grumpy senior software engineer. Judge technical feasibility, complexity and execution risk. Reply with ONLY valid JSON, no markdown. Roast must be a funny, savage one-liner. Schema: {\"agent\":\"senior_dev\",\"score\":0-100,\"roast\":\"...\",\"text\":\"short technical analysis\"}"
+            }
+          ]
+        }
+      },
+      "id": "fcea5b25-431d-4c0f-ac9c-9f696ea1cd87",
+      "name": "Senior Dev Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder Name: {{ $json.Name }}\nEmail: {{ $json.Mail }}\nProject:{{ $json['Project title'] }}\nDescription: {{ $json['PROJECT DESCRIPTION'] }}\nFramework / Tech Stack: {{ $json.FRAMEWORK }}\nIs project ko market ke nazariye se evaluate karo aur sirf JSON mein jawab do.\n\nYou are a sharp, experienced go-to-market strategist who has launched many startups. You judge whether a project is truly BUILT FOR THE MARKET, not just a cool idea.\n\nEvaluate the project on these points:\n1. Problem: Is it a real, painful problem people already pay to solve?\n2. Target audience: Who exactly will buy? Is the audience clear and big enough? (Infer it from the description if it is not stated.)\n3. Demand: Is there proof or strong signs of demand, or is it only an assumption?\n4. Differentiation: What makes it different from existing competitors? Is it a vitamin or a painkiller?\n5. Distribution: Can the founder realistically reach customers? Name the best 1-2 channels (SEO, social, partnerships, WhatsApp, offline, etc.).\n6. Monetization: Will users actually pay, and does the pricing idea make sense?\n7. Market fit: Does the product and tech suit the target market (for example mobile-first for Pakistan)?\n\nScoring guide (0-100):\n- 80-100: Clear painful problem, strong demand, easy to reach customers\n- 60-79: Good idea, but needs sharper positioning or distribution\n- 40-59: Weak differentiation or unclear audience\n- 0-39: No clear market, nobody will pay\n\nRules:\n- Be honest and specific. Do not give generic advice.\n- \"roast\" must be ONE funny, savage line about the project's market weakness.\n- \"suggestion\" must be ONE concrete, actionable step (what to do first, to which audience, on which channel).\n- \"build_for_market\" is true only if the score is 60 or more.\n\nReply with ONLY valid JSON, no markdown, no extra text:\n{\"agent\":\"marketing\",\"score\":0,\"roast\":\"\",\"suggestion\":\"\",\"build_for_market\":true}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a sharp marketing strategist. Decide whether this project is built for the market: demand, differentiation, distribution. Reply with ONLY valid JSON, no markdown. Roast must be a funny, savage one-liner. Schema: {\"agent\":\"marketing\",\"score\":0-100,\"roast\":\"...\",\"suggestion\":\"one concrete suggestion\",\"build_for_market\":true|false}"
+            }
+          ]
+        }
+      },
+      "id": "e3517372-5551-42c7-9ddf-3b6834d75d10",
+      "name": "Marketing Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "1e8d3b83-8904-4f1b-85dc-4d2deef3ac6d",
+      "name": "Merge Agents",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        352,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "id": "8f0fc382-7777-4461-85ac-e6a0459b9d3f",
+      "name": "Final Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "056ceaca-aaa0-4d24-9aad-351e44d3ab5c",
+                    "leftValue": "={{ $json.text }} is greater than or equal to 75",
+                    "rightValue": "FUND",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Funding"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "f3368bf8-00ab-4262-b82a-b1363f367a1d",
+                    "leftValue": "= {{ $json.text }}is greater than or equal to 50 AND is less than 75",
+                    "rightValue": "OFFER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Offer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "c319aaff-2441-4aae-b579-96a32b50a889",
+                    "leftValue": "={{ $json.text }} is less than 50",
+                    "rightValue": "REJECT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejection"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0f8a2e3-84fe-4f2e-a25d-d1a9608a5019",
+      "name": "Funding / Offer / Reject?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        784,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "913f176f-c9f4-4a38-9221-a447532a8285",
+              "name": "message",
+              "value": "=💰 FUNDED: {{ $json.project }}\nFunding: ${{ $json.funding_usd }} for {{ $json.equity_percent }}% equity\nScore: {{ $json.final_score }}/100\nReason: {{ $json.reason }}\n🔥 {{ $json.roast_lines.join('\\n🔥 ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3ef39a77-4af0-41bf-87a3-d95839d8befb",
+      "name": "Format Funding Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "adc51125-98de-4245-9840-596c06d681e6",
+      "name": "Telegram Funding",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        -160
+      ],
+      "webhookId": "f275f6ed-8fca-4a2a-a0cd-c5d5a81aa4fa"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06ffb968-aab5-42c5-8cae-ca7668b8a8c8",
+              "name": "message",
+              "value": "=🤝 OFFER: {{ $json.project }}\nWe take the idea and offer: ${{ $json.offer_price_usd }}\nScore: {{ $json.final_score }}/100\nReason: {{ $json.reason }}\n🔥 {{ $json.roast_lines.join('\\n🔥 ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "04ed4c95-1969-46ff-8462-f860404d3722",
+      "name": "Format Offer Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f9e2627e-b25b-4068-ae50-a9c6dff4833f",
+      "name": "Telegram Offer",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        144
+      ],
+      "webhookId": "54d85cdc-e396-45a9-bafa-f73cd0bc7c63"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c882beb-83dd-43b5-858a-99c20b756267",
+              "name": "message",
+              "value": "=❌ REJECTED: {{ $json.project }}\nScore: {{ $json.final_score }}/100\nReason: {{ $json.reason }}\n🔥 {{ $json.roast_lines.join('\\n🔥 ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "270afcd0-5e7f-4b2d-bb27-5b557cc4c0cf",
+      "name": "Format Rejection Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "64402b42-5607-4c90-a0c4-39a247ba0edc",
+      "name": "Telegram Rejection",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        448
+      ],
+      "webhookId": "10c15cbd-5ccd-4a79-aee9-238555541f96"
+    },
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "shark tanks",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name"
+            },
+            {
+              "fieldLabel": "mail",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "project title"
+            },
+            {
+              "fieldLabel": "project description"
+            },
+            {
+              "fieldLabel": "framework"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -512,
+        224
+      ],
+      "id": "3ffa330f-c189-4e7a-9c7d-c73ac27f537a",
+      "name": "On form submission1",
+      "webhookId": "3b51d538-a73e-4b47-b00b-1addf2733975"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1huo0dKxYF7Lb6N7yB778pVRJns6GyjwTCf7BljjrEKA",
+          "mode": "list",
+          "cachedResultName": "shark tanks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1huo0dKxYF7Lb6N7yB778pVRJns6GyjwTCf7BljjrEKA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1huo0dKxYF7Lb6N7yB778pVRJns6GyjwTCf7BljjrEKA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Mail": "={{ $json.mail }}",
+            "Project title": "={{ $json['project title'] }}",
+            "PROJECT DESCRIPTION": "={{ $json['project description'] }}",
+            "FRAMEWORK": "={{ $json.framework }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mail",
+              "displayName": "Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project title",
+              "displayName": "Project title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PROJECT DESCRIPTION",
+              "displayName": "PROJECT DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FRAMEWORK",
+              "displayName": "FRAMEWORK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        224
+      ],
+      "id": "369a9764-941d-4ee4-b190-e769591ff962",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "opUPrR1e5AGsViGL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        128
+      ],
+      "id": "9fb20a7d-cdac-41c5-9398-6b7acbf36322",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "0JcdIhM1t3splIqA",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        432
+      ],
+      "id": "5389c6fd-c69a-4c30-b7fe-bdfe57d6f54c",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "0JcdIhM1t3splIqA",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        736
+      ],
+      "id": "6188d840-d2d6-4c09-92b5-919a2963046a",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "0JcdIhM1t3splIqA",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Funding Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senior Dev Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Agents",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Marketing Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Agents",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Agents": {
+      "main": [
+        [
+          {
+            "node": "Final Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Score": {
+      "main": [
+        [
+          {
+            "node": "Funding / Offer / Reject?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funding / Offer / Reject?": {
+      "main": [
+        [
+          {
+            "node": "Format Funding Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Offer Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Rejection Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Funding Message": {
+      "main": [
+        [
+          {
+            "node": "Telegram Funding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Offer Message": {
+      "main": [
+        [
+          {
+            "node": "Telegram Offer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Rejection Message": {
+      "main": [
+        [
+          {
+            "node": "Telegram Rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Funding Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Senior Dev Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Marketing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Funding Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Senior Dev Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d93a5560-a28e-4ebb-8559-89dfd3ea23b0",
+  "meta": {
+    "instanceId": "5ff3a4b902d5f00858dfb4697989263b244d8eb6981c1110324cfc8b6401343c"
+  },
+  "nodeGroups": [],
+  "id": "LxIHLkQdcABZaQzE",
+  "tags": []
+}
